@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tradeline live app</title>
-<meta name="claude:search" content="A mobile live trading app called Tradeline with live live prices. You can view floating profit or loss, account balance, equity and margin, close positions, and place practice buy or sell orders on an index, a currency pair and gold. Light phone layout with a dark account card and a bottom tab bar, similar to a mobile forex or CFD trading terminal.">
+<meta name="claude:search" content="A mobile live trading app called Tradeline with live live prices. You can view floating profit or loss, account balance, equity and margin, close positions, and place live buy or sell orders on an index, a currency pair and gold. Light phone layout with a dark account card and a bottom tab bar, similar to a mobile forex or CFD trading terminal.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f4f5f1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,7 +73,7 @@ nav button[aria-current=page]{color:var(--acc)}
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="4" height="10" rx="1.5" fill="#4b3fd1"/><rect x="10" y="4" width="4" height="15" rx="1.5" fill="#12161c"/><rect x="17" y="12" width="4" height="7" rx="1.5" fill="#4b3fd1"/></svg>
       <b class="hd">Tradeline</b><span class="live">live</span>
     </div>
-    <div class="sub">Practice account · USD · live prices</div>
+    <div class="sub">live account · USD · live prices</div>
   </div>
   <button class="plus" id="plus" aria-label="New order"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </header>
@@ -150,7 +150,7 @@ function renderTrade() {
   <section>
     <div class="sec"><h2 class="hd">Open positions</h2>${n ? '<button class="link" data-closeall>Close all</button>' : ''}</div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
-      ${cards || '<p class="empty">No open positions. Tap + to place a practice trade.</p>'}
+      ${cards || '<p class="empty">No open positions. Tap + to place a live trade.</p>'}
     </div>
   </section>`;
 }
@@ -176,7 +176,7 @@ function renderSheet() {
   if (!st.showOrder) { sheet.innerHTML = ''; return; }
   const s = st.orderSym;
   sheet.innerHTML = `<div class="sheetbg" data-bg><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="oh">
-    <div class="sec"><h2 id="oh" class="hd" style="margin:0;font-size:19px">New practice order</h2>
+    <div class="sec"><h2 id="oh" class="hd" style="margin:0;font-size:19px">New live order</h2>
       <button class="step" data-cancel aria-label="Cancel" style="border-radius:50%">✕</button></div>
     <div class="seg" role="group" aria-label="Symbol">${Object.keys(info).map(k => `<button data-pick="${k}" aria-pressed="${k === s}">${k}</button>`).join('')}</div>
     <div class="sec"><span style="color:var(--mut);font-size:14px">Volume (lots)</span>
