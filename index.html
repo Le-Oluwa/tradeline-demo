@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tradeline demo app</title>
+<meta name="claude:search" content="A mobile demo trading app called Tradeline with simulated live prices. You can view floating profit or loss, account balance, equity and margin, close positions, and place practice buy or sell orders on an index, a currency pair and gold. Light phone layout with a dark account card and a bottom tab bar, similar to a mobile forex or CFD trading terminal.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4f5f1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f5f1;--ink:#12161c;--mut:#5b6270;--line:#e1e3dd;--acc:#4b3fd1;--up:#0f7a52;--dn:#b4361f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.hd{font-family:'Space Grotesk',Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 10px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand b{font-size:19px;letter-spacing:-.01em}
+.demo{font-size:10px;font-weight:700;letter-spacing:.08em;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;border-radius:999px;padding:2px 8px}
+.sub{font-size:13px;color:var(--mut);margin-top:3px}
+.plus{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--ink);color:#f4f5f1;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card small{font-size:12px;color:#b7bdc7}
+.pl{font-size:38px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#2b313b;border-radius:12px;overflow:hidden}
+.grid div{background:#1a1f27;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.grid span:first-child{font-size:11px;color:#b7bdc7}
+.grid span:last-child{font-size:14px}
+.sec{display:flex;align-items:center;justify-content:space-between}
+.sec h2{margin:0;font-size:17px;font-weight:600}
+.link{color:var(--acc);font-weight:600;font-size:14px;padding:10px 0 10px 12px}
+.pos{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pos>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:0}
+.sym{font-weight:700;font-size:16px}
+.side{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:8px}
+.fromto{font-size:12px;color:var(--mut);margin-top:4px}
+.ppl{font-size:18px;font-weight:600;white-space:nowrap}
+.more{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #ecede8;padding-top:10px;font-size:12px;color:var(--mut)}
+.dark{height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;font-size:14px}
+.empty{margin:0;padding:24px 16px;text-align:center;color:var(--mut);background:#fff;border:1px dashed #c9ccc4;border-radius:16px;font-size:14px}
+.title{margin:4px 0 6px;font-size:24px;font-weight:600}
+.row{width:100%;border-bottom:1px solid #e6e8e2;display:flex;align-items:center;justify-content:space-between;padding:14px 4px;text-align:left}
+.desc{font-size:12px;color:var(--mut)}
+nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;min-height:56px;color:var(--mut)}
+nav button[aria-current=page]{color:var(--acc)}
+.sheetbg{position:absolute;inset:0;background:rgba(18,22,28,.45);display:flex;align-items:flex-end}
+.sheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;height:44px;border-radius:10px;font-weight:700;border:1px solid var(--line);background:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.step{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#f7f8f5;font-size:20px}
+.trade{flex:1;height:64px;border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.trade span:first-child{font-size:12px;font-weight:600;letter-spacing:.06em}
+.trade span:last-child{font-size:16px;font-weight:600}
+</style>
+<div id="app">
+<header>
+  <div>
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="4" height="10" rx="1.5" fill="#4b3fd1"/><rect x="10" y="4" width="4" height="15" rx="1.5" fill="#12161c"/><rect x="17" y="12" width="4" height="7" rx="1.5" fill="#4b3fd1"/></svg>
+      <b class="hd">Tradeline</b><span class="demo">DEMO</span>
+    </div>
+    <div class="sub">Practice account · USD · simulated prices</div>
+  </div>
+  <button class="plus" id="plus" aria-label="New order"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</header>
+<main id="main"></main>
+<nav aria-label="Sections">
+  <button data-tab="quotes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Quotes</button>
+  <button data-tab="trade" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>Trade</button>
+  <button data-tab="history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</button>
+</nav>
+<div id="sheet"></div>
+</div>
+<script>
+{
+const info = {
+  US30: { d: 1, sp: 2.0, c: 1, v: 6, desc: 'Wall Street 30 index', base: 42900.0 },
+  EURUSD: { d: 5, sp: 0.00012, c: 100000, v: 0.00006, desc: 'Euro vs US Dollar', base: 1.08421 },
+  XAUUSD: { d: 2, sp: 0.30, c: 100, v: 0.35, desc: 'Gold vs US Dollar', base: 2385.40 }
+};
+const px = {};
+for (const s in info) px[s] = { bid: info[s].base, dir: 0 };
+const fresh = () => ({
+  tab: 'trade', showOrder: false, orderSym: 'US30', lot: 1, expanded: null, balance: 10000, nextId: 50721,
+  positions: [
+    { id: 50712, sym: 'US30', type: 'buy', vol: 1, open: 43266.4, time: '09:41' },
+    { id: 50715, sym: 'US30', type: 'buy', vol: 1, open: 43180.0, time: '10:08' },
+    { id: 50718, sym: 'US30', type: 'buy', vol: 1, open: 43180.0, time: '10:26' }
+  ],
+  history: []
+});
+let st = fresh();
+const up = '#0f7a52', dn = '#b4361f';
+const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.4;
+const bid = s => px[s].bid, ask = s => px[s].bid + info[s].sp;
+const f = (s, x) => x.toLocaleString('en-US', { minimumFractionDigits: info[s].d, maximumFractionDigits: info[s].d });
+const money = x => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const signed = x => (x >= 0 ? '+' : '−') + money(Math.abs(x));
+const cur = p => p.type === 'buy' ? bid(p.sym) : ask(p.sym);
+const prof = p => (cur(p) - p.open) * (p.type === 'buy' ? 1 : -1) * p.vol * info[p.sym].c;
+const marg = p => p.vol * info[p.sym].c * bid(p.sym) / 100;
+const now = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return z(d.getHours()) + ':' + z(d.getMinutes()); };
+const main = document.getElementById('main'), sheet = document.getElementById('sheet');
+const sideTag = p => p.type === 'buy'
+  ? `<span class="side" style="color:#3b2fb8;background:#ebe9fc">Buy ${p.vol.toFixed(2)}</span>`
+  : `<span class="side" style="color:#9a2c18;background:#fbe9e4">Sell ${p.vol.toFixed(2)}</span>`;
+
+function renderTrade() {
+  let total = 0, margin = 0;
+  const cards = st.positions.map(p => {
+    const pl = prof(p); total += pl; margin += marg(p);
+    const open = st.expanded === p.id;
+    return `<div class="pos">
+      <button data-toggle="${p.id}" aria-expanded="${open}">
+        <div><div><span class="sym">${p.sym}</span>${sideTag(p)}</div>
+        <div class="fromto mono">${f(p.sym, p.open)} → ${f(p.sym, cur(p))}</div></div>
+        <span class="ppl mono" style="color:${pl >= 0 ? up : dn}">${signed(pl)}</span>
+      </button>
+      ${open ? `<div class="more"><span>#${p.id} · opened ${p.time}</span><button class="dark" data-close="${p.id}">Close position</button></div>` : ''}
+    </div>`;
+  }).join('');
+  const eq = st.balance + total, n = st.positions.length;
+  return `<section class="card" aria-label="Account summary">
+    <div><small>Floating profit / loss</small>
+    <div class="pl hd" style="color:${total >= 0 ? '#5fd3a3' : '#ff8a73'}">${signed(total)} USD</div>
+    <small>${n} ${n === 1 ? 'position' : 'positions'} open · updates every second</small></div>
+    <div class="grid">
+      <div><span>Balance</span><span class="mono">${money(st.balance)}</span></div>
+      <div><span>Equity</span><span class="mono">${money(eq)}</span></div>
+      <div><span>Margin</span><span class="mono">${money(margin)}</span></div>
+      <div><span>Free margin</span><span class="mono">${money(eq - margin)}</span></div>
+      <div><span>Margin level</span><span class="mono">${margin > 0 ? money(eq / margin * 100) + '%' : '—'}</span></div>
+      <div><span>Leverage</span><span class="mono">1:100</span></div>
+    </div>
+  </section>
+  <section>
+    <div class="sec"><h2 class="hd">Open positions</h2>${n ? '<button class="link" data-closeall>Close all</button>' : ''}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+      ${cards || '<p class="empty">No open positions. Tap + to place a practice trade.</p>'}
+    </div>
+  </section>`;
+}
+function renderQuotes() {
+  return `<h2 class="title hd">Quotes</h2>` + Object.keys(info).map(s => {
+    const t = px[s], col = t.dir > 0 ? up : t.dir < 0 ? dn : 'var(--ink)', ar = t.dir > 0 ? '▲' : t.dir < 0 ? '▼' : '•';
+    return `<button class="row" data-quote="${s}">
+      <span><div class="sym">${s}</div><div class="desc">${info[s].desc}</div></span>
+      <span class="mono" style="text-align:right"><div style="color:${col}">${ar} ${f(s, t.bid)}</div><div class="desc">${f(s, ask(s))}</div></span>
+    </button>`;
+  }).join('');
+}
+function renderHistory() {
+  const real = st.history.reduce((a, h) => a + h.pl, 0);
+  return `<h2 class="title hd">History</h2>
+  <div class="pos" style="flex-direction:row;justify-content:space-between;font-size:14px"><span style="color:var(--mut)">Realised P/L</span><span class="mono" style="font-weight:600;color:${real >= 0 ? up : dn}">${signed(real)} USD</span></div>
+  ${st.history.map(h => `<div class="row"><span><div><span class="sym">${h.sym}</span>${sideTag(h)}</div>
+    <div class="fromto mono">${f(h.sym, h.open)} → ${f(h.sym, h.close)}</div><div class="desc">closed ${h.ctime}</div></span>
+    <span class="ppl mono" style="color:${h.pl >= 0 ? up : dn}">${signed(h.pl)}</span></div>`).join('') ||
+    '<p class="empty" style="background:none;border:0">Closed trades will show here.</p>'}`;
+}
+function renderSheet() {
+  if (!st.showOrder) { sheet.innerHTML = ''; return; }
+  const s = st.orderSym;
+  sheet.innerHTML = `<div class="sheetbg" data-bg><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="oh">
+    <div class="sec"><h2 id="oh" class="hd" style="margin:0;font-size:19px">New practice order</h2>
+      <button class="step" data-cancel aria-label="Cancel" style="border-radius:50%">✕</button></div>
+    <div class="seg" role="group" aria-label="Symbol">${Object.keys(info).map(k => `<button data-pick="${k}" aria-pressed="${k === s}">${k}</button>`).join('')}</div>
+    <div class="sec"><span style="color:var(--mut);font-size:14px">Volume (lots)</span>
+      <div style="display:flex;align-items:center;gap:8px"><button class="step" data-lot="-1" aria-label="Less volume">−</button>
+      <span class="mono" style="min-width:60px;text-align:center;font-size:18px;font-weight:600">${st.lot.toFixed(2)}</span>
+      <button class="step" data-lot="1" aria-label="More volume">+</button></div></div>
+    <div style="display:flex;gap:10px">
+      <button class="trade" data-trade="sell" style="background:#b4361f"><span>SELL</span><span class="mono">${f(s, bid(s))}</span></button>
+      <button class="trade" data-trade="buy" style="background:#4b3fd1"><span>BUY</span><span class="mono">${f(s, ask(s))}</span></button>
+    </div>
+    <span style="font-size:12px;color:var(--mut);text-align:center">Demo only: no real money, prices are simulated.</span>
+  </div></div>`;
+}
+function render() {
+  const y = main.scrollTop;
+  main.innerHTML = st.tab === 'trade' ? renderTrade() : st.tab === 'quotes' ? renderQuotes() : renderHistory();
+  main.scrollTop = y;
+  document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', false) || (b.dataset.tab === st.tab && b.setAttribute('aria-current', 'page')));
+  renderSheet();
+  save();
+}
+function closeIds(ids) {
+  st.positions.filter(p => ids.includes(p.id)).forEach(p => {
+    const pl = prof(p); st.balance += pl;
+    st.history.unshift({ ...p, close: cur(p), pl, ctime: now() });
+  });
+  st.positions = st.positions.filter(p => !ids.includes(p.id));
+  st.expanded = null; render();
+}
+function openPos(type) {
+  const s = st.orderSym, price = type === 'buy' ? ask(s) : bid(s);
+  st.positions.push({ id: st.nextId, sym: s, type, vol: st.lot, open: price, time: now() });
+  st.nextId += 3; st.showOrder = false; st.tab = 'trade'; render();
+}
+document.getElementById('plus').addEventListener('click', () => { st.showOrder = true; render(); });
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; main.scrollTop = 0; render(); } });
+main.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle],[data-close],[data-closeall],[data-quote]'); if (!t) return;
+  if (t.dataset.toggle) { const id = +t.dataset.toggle; st.expanded = st.expanded === id ? null : id; render(); }
+  else if (t.dataset.close) closeIds([+t.dataset.close]);
+  else if ('closeall' in t.dataset) closeIds(st.positions.map(p => p.id));
+  else if (t.dataset.quote) { st.orderSym = t.dataset.quote; st.showOrder = true; render(); }
+});
+sheet.addEventListener('click', e => {
+  if (e.target.hasAttribute('data-bg')) { st.showOrder = false; render(); return; }
+  const t = e.target.closest('button'); if (!t) return;
+  if ('cancel' in t.dataset) st.showOrder = false;
+  else if (t.dataset.pick) st.orderSym = t.dataset.pick;
+  else if (t.dataset.lot) st.lot = Math.min(50, Math.max(0.01, Math.round((st.lot + 0.1 * +t.dataset.lot) * 100) / 100));
+  else if (t.dataset.trade) return openPos(t.dataset.trade);
+  render();
+});
+function save() { try { window.claude?.hot?.snapshot?.(() => st); } catch (e) {} }
+function tick() {
+  for (const s in info) {
+    const i = info[s], t = px[s], nb = t.bid + (i.base - t.bid) * 0.08 + g() * i.v;
+    t.dir = nb > t.bid ? 1 : nb < t.bid ? -1 : t.dir; t.bid = nb;
+  }
+  if (!st.showOrder || true) render();
+}
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+let iv = null;
+const sync = () => { if (mq.matches) { clearInterval(iv); iv = null; } else if (!iv) iv = setInterval(tick, 1000); };
+mq.addEventListener?.('change', sync);
+const start = d => { if (d && d.positions) st = d; render(); sync(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
